@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Material Issuance | Acumatica</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── Acumatica-style light theme ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ac-red:        #8B1A1A;   /* Acumatica dark red brand */
+  --ac-red-light:  #A52020;
+  --ac-blue:       #1B6EC2;   /* link / action blue */
+  --ac-blue-light: #EBF3FB;
+  --ac-green:      #2E7D32;
+  --ac-green-bg:   #E8F5E9;
+  --ac-orange:     #E65100;
+  --ac-orange-bg:  #FFF3E0;
+  --bg:            #F4F4F4;
+  --white:         #FFFFFF;
+  --border:        #CCCCCC;
+  --border-dark:   #AAAAAA;
+  --text:          #333333;
+  --text-muted:    #666666;
+  --text-light:    #999999;
+  --header-bg:     #7B1818;   /* Acumatica top bar */
+  --toolbar-bg:    #EBEBEB;
+  --row-alt:       #F9F9F9;
+  --row-hover:     #E8F0FB;
+  --row-selected:  #D0E4F7;
+  --row-canceled:  #FFF0F0;
+  --shadow:        0 1px 3px rgba(0,0,0,0.15);
+}
+
+body {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── TOP NAV BAR ── */
+.top-nav {
+  background: var(--header-bg);
+  height: 38px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.nav-logo {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.nav-breadcrumb {
+  color: rgba(255,255,255,0.75);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-breadcrumb .nb-link {
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+}
+.nav-breadcrumb .nb-link:hover { text-decoration: underline; }
+.nav-breadcrumb .nb-sep { color: rgba(255,255,255,0.4); }
+
+/* ── PAGE TOOLBAR ── */
+.page-toolbar {
+  background: var(--toolbar-bg);
+  border-bottom: 1px solid var(--border-dark);
+  padding: 0 16px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tb-btn {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 3px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  transition: background 0.1s, border-color 0.1s;
+  font-family: 'Open Sans', sans-serif;
+}
+.tb-btn:hover { background: #fff; border-color: var(--border-dark); }
+.tb-btn:active { background: #e0e0e0; }
+
+.tb-btn.primary {
+  background: var(--ac-blue);
+  color: #fff;
+  border-color: #1558A0;
+  font-weight: 600;
+}
+.tb-btn.primary:hover { background: #155EA8; }
+
+.tb-sep { width: 1px; height: 20px; background: var(--border-dark); margin: 0 4px; }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 16px 6px;
+}
+
+.page-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ac-red);
+  margin-bottom: 2px;
+}
+
+.page-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.page-meta .meta-item { display: flex; gap: 4px; }
+.page-meta .meta-label { color: var(--text-light); }
+.page-meta .meta-val { color: var(--text); font-weight: 600; }
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── PANEL / GRID CONTAINER ── */
+.grid-panel {
+  background: var(--white);
+  border: 1px solid var(--border);
+  margin: 12px 16px;
+  border-radius: 2px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.grid-panel-header {
+  background: var(--toolbar-bg);
+  border-bottom: 1px solid var(--border);
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ── SUMMARY TABLE ── */
+.grid-wrap { overflow-x: auto; }
+
+.grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+.grid-table thead tr {
+  background: #E8E8E8;
+  border-bottom: 2px solid var(--border-dark);
+}
+
+.grid-table thead th {
+  padding: 6px 10px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  border-right: 1px solid var(--border);
+  user-select: none;
+}
+.grid-table thead th:last-child { border-right: none; }
+.grid-table thead th.th-right { text-align: right; }
+
+.grid-table tbody tr {
+  border-bottom: 1px solid #E8E8E8;
+  cursor: default;
+}
+.grid-table tbody tr:nth-child(even) { background: var(--row-alt); }
+.grid-table tbody tr:hover { background: var(--row-hover); }
+.grid-table tbody tr.row-canceled { background: var(--row-canceled); }
+.grid-table tbody tr.row-canceled:hover { background: #FFE0E0; }
+
+.grid-table tbody td {
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  border-right: 1px solid #EEEEEE;
+  vertical-align: middle;
+}
+.grid-table tbody td:last-child { border-right: none; }
+
+.td-right { text-align: right; }
+.td-muted { color: var(--text-muted); }
+
+/* Blue hyperlink style */
+.ac-link {
+  color: var(--ac-blue);
+  cursor: pointer;
+  text-decoration: none;
+}
+.ac-link:hover { text-decoration: underline; }
+
+/* Status badges */
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 2px;
+  font-weight: 600;
+}
+.badge-released { background: var(--ac-green-bg); color: var(--ac-green); border: 1px solid #A5D6A7; }
+.badge-canceled { background: var(--row-canceled); color: var(--ac-orange); border: 1px solid #FFCC80; }
+
+/* Operation button chips */
+.op-chip-wrap { display: flex; gap: 4px; flex-wrap: wrap; }
+
+.op-chip {
+  background: var(--ac-blue-light);
+  border: 1px solid #90CAF9;
+  border-radius: 3px;
+  padding: 3px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ac-blue);
+  transition: background 0.1s;
+  font-family: 'Open Sans', sans-serif;
+}
+.op-chip:hover { background: #D0E8FA; border-color: var(--ac-blue); }
+.op-chip:active { background: #B0D4F5; }
+.op-chip.disabled {
+  background: #F0F0F0;
+  border-color: var(--border);
+  color: var(--text-light);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ── SCREEN 2: MATERIALS ── */
+.s2-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--toolbar-bg);
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.s2-context { font-size: 12px; color: var(--text-muted); }
+.s2-context strong { color: var(--ac-red); }
+
+.btn-save {
+  background: var(--ac-blue);
+  border: 1px solid #1558A0;
+  color: #fff;
+  padding: 7px 22px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.1s;
+}
+.btn-save:hover { background: #155EA8; }
+.btn-save:active { background: #0F4A8C; }
+
+/* Materials grid */
+.mat-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+.mat-table thead tr {
+  background: #E8E8E8;
+  border-bottom: 2px solid var(--border-dark);
+}
+
+.mat-table thead th {
+  padding: 6px 10px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  border-right: 1px solid var(--border);
+}
+.mat-table thead th:last-child { border-right: none; }
+.mat-table thead th.th-right { text-align: right; }
+.mat-table thead th.th-center { text-align: center; }
+
+.mat-table tbody tr {
+  border-bottom: 1px solid #E8E8E8;
+}
+.mat-table tbody tr:nth-child(even) { background: var(--row-alt); }
+.mat-table tbody tr:hover { background: var(--row-hover); }
+.mat-table tbody tr.row-pending { background: #FFFDE7; }
+.mat-table tbody tr.row-pending:hover { background: #FFF9C4; }
+
+.mat-table tbody td {
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  border-right: 1px solid #EEEEEE;
+  vertical-align: middle;
+}
+.mat-table tbody td:last-child { border-right: none; }
+
+.td-qty { text-align: right; font-variant-numeric: tabular-nums; }
+.qty-issued-val { color: var(--ac-green); font-weight: 600; }
+
+/* +/- Controls */
+.qty-ctrl-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.qty-num {
+  min-width: 70px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  color: #333;
+  font-variant-numeric: tabular-nums;
+}
+.qty-num.positive { color: var(--ac-green); }
+.qty-num.negative { color: var(--ac-orange); }
+
+.ctrl-btn {
+  width: 112px;
+  height: 112px;
+  border: none;
+  border-radius: 6px;
+  font-size: 52px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.1s;
+  user-select: none;
+  -webkit-user-select: none;
+  line-height: 1;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.ctrl-btn:active { transform: scale(0.92); box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+
+.btn-plus  { background: #2E7D32; color: #fff; }
+.btn-plus:hover  { background: #388E3C; }
+.btn-minus { background: #C62828; color: #fff; }
+.btn-minus:hover { background: #D32F2F; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(70px);
+  background: #2E7D32;
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+  transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  z-index: 9999;
+  pointer-events: none;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+#toast.error { background: #C62828; }
+
+/* Scrollbar styling */
+::-webkit-scrollbar { height: 8px; width: 8px; }
+::-webkit-scrollbar-track { background: #F0F0F0; }
+::-webkit-scrollbar-thumb { background: #BDBDBD; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #9E9E9E; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="top-nav">
+  <div class="nav-logo">Acumatica ERP</div>
+  <nav class="nav-breadcrumb" id="navBreadcrumb">
+    <span class="nb-link" onclick="goHome()">Production Summary</span>
+  </nav>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 1 — Production Summary
+═══════════════════════════════════════ -->
+<div class="screen active" id="screen1">
+
+  <div class="page-header">
+    <div class="page-title">Production Summary</div>
+    <div class="page-meta">
+      <div class="meta-item"><span class="meta-label">Order Type:</span><span class="meta-val">RO – Regular Orders</span></div>
+      <div class="meta-item"><span class="meta-label">Tip:</span><span class="meta-val" style="font-weight:400;color:var(--text-muted)">Tap an operation to issue materials</span></div>
+    </div>
+  </div>
+
+  <div class="page-toolbar">
+    <button class="tb-btn" onclick="goHome()">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M2 8a6 6 0 1 1 12 0A6 6 0 0 1 2 8zm6-7a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm.5 3.5a.5.5 0 0 0-1 0V8H5.5a.5.5 0 0 0 0 1H8v2.5a.5.5 0 0 0 1 0V9h2.5a.5.5 0 0 0 0-1H9V4.5z"/></svg>
+      Refresh
+    </button>
+    <div class="tb-sep"></div>
+    <span style="font-size:12px;color:var(--text-muted);margin-left:4px;">7 records</span>
+  </div>
+
+  <div class="grid-panel">
+    <div class="grid-panel-header">
+      <span>Production Orders</span>
+    </div>
+    <div class="grid-wrap">
+      <table class="grid-table">
+        <thead>
+          <tr>
+            <th>Order Type</th>
+            <th>Production Nbr.</th>
+            <th>Inventory ID</th>
+            <th>Status</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th class="th-right">Qty. to Produce</th>
+            <th>UOM</th>
+            <th class="th-right">Qty. Complete</th>
+            <th>Operations</th>
+            <th>Op. Description</th>
+          </tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 2 — Material Issuance
+═══════════════════════════════════════ -->
+<div class="screen" id="screen2">
+
+  <div class="page-header">
+    <div class="page-title">Material Issuance</div>
+    <div class="page-meta" id="s2Meta"></div>
+  </div>
+
+  <div class="s2-toolbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="tb-btn" onclick="goHome()">&#8592; Back</button>
+      <div class="s2-context" id="s2Context"></div>
+    </div>
+    <button class="btn-save" onclick="saveIssuance()">&#10004; Save Issuance</button>
+  </div>
+
+  <div class="grid-panel" style="margin-top:12px;">
+    <div class="grid-panel-header">
+      <span id="s2PanelTitle">Materials</span>
+      <span style="font-size:11px;color:var(--text-muted);font-weight:400;">Use + / − to set quantity to issue, then tap Save</span>
+    </div>
+    <div class="grid-wrap">
+      <table class="mat-table">
+        <thead>
+          <tr>
+            <th>Production Order</th>
+            <th>Operation</th>
+            <th>Inventory ID</th>
+            <th>Description</th>
+            <th>Lot</th>
+            <th class="th-right">Qty Required</th>
+            <th class="th-right">Qty Issued</th>
+            <th class="th-center">Qty to Issue</th>
+          </tr>
+        </thead>
+        <tbody id="materialBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ── DATA ── */
+const data = {
+  "AM000233-000": {
+    orderType:"RO", inventoryID:"8013", soOrderNbr:"", status:"Canceled",
+    startDate:"2/3/2026", endDate:"2/3/2026", dueDate:"",
+    qtyToProduce:"242.0000", uom:"KG", qtyComplete:"0.0000", qtyScrapped:"0.0000",
+    operations:{
+      "0010":{ desc:"Production Line 1", materials:[
+        {material:"RAW-COMPOUND-A", desc:"Raw Compound A",   lot:"L2026-001", qtyReq:242,   qtyIssued:0, qtyToIssue:0},
+        {material:"ADDITIVE-B12",   desc:"Additive B12",     lot:"L2026-002", qtyReq:12,    qtyIssued:0, qtyToIssue:0}
+      ]}
+    }
+  },
+  "AM000297-000": {
+    orderType:"RO", inventoryID:"95611758", soOrderNbr:"", status:"Released",
+    startDate:"3/3/2026", endDate:"3/3/2026", dueDate:"3/3/2026",
+    qtyToProduce:"162.0000", uom:"CS", qtyComplete:"0.0000", qtyScrapped:"0.0000",
+    operations:{
+      "0010":{ desc:"Production Line 1", materials:[
+        {material:"BASE-MATERIAL-X", desc:"Base Material X",  lot:"L2026-010", qtyReq:162, qtyIssued:40, qtyToIssue:0},
+        {material:"PACKAGING-CS",    desc:"Packaging Case",   lot:"",          qtyReq:162, qtyIssued:0,  qtyToIssue:0}
+      ]}
+    }
+  },
+  "AM000297-001": {
+    orderType:"RO", inventoryID:"9803", soOrderNbr:"", status:"Released",
+    startDate:"2/28/2026", endDate:"3/2/2026", dueDate:"3/3/2026",
+    qtyToProduce:"9720.0000", uom:"EA", qtyComplete:"0.0000", qtyScrapped:"0.0000",
+    operations:{
+      "0010":{ desc:"Production Line 1", materials:[
+        {material:"COMPONENT-9803A", desc:"Component 9803-A",  lot:"L2026-020", qtyReq:9720, qtyIssued:2000, qtyToIssue:0},
+        {material:"COMPONENT-9803B", desc:"Component 9803-B",  lot:"L2026-021", qtyReq:9720, qtyIssued:1500, qtyToIssue:0},
+        {material:"HARDWARE-SET",    desc:"Hardware Set",       lot:"",          qtyReq:4860, qtyIssued:0,    qtyToIssue:0}
+      ]}
+    }
+  },
+  "AM000297-002": {
+    orderType:"RO", inventoryID:"8241", soOrderNbr:"", status:"Released",
+    startDate:"2/27/2026", endDate:"2/27/2026", dueDate:"3/2/2026",
+    qtyToProduce:"704.7000", uom:"KG", qtyComplete:"0.0000", qtyScrapped:"0.0000",
+    operations:{
+      "0010":{ desc:"Production Line 1", materials:[
+        {material:"RESIN-8241",     desc:"Resin 8241",        lot:"L2026-030", qtyReq:600,   qtyIssued:0, qtyToIssue:0},
+        {material:"CATALYST-GRD2", desc:"Catalyst Grade 2",   lot:"L2026-031", qtyReq:104.7, qtyIssued:0, qtyToIssue:0}
+      ]}
+    }
+  },
+  "AM000297-003": {
+    orderType:"RO", inventoryID:"8307", soOrderNbr:"", status:"Released",
+    startDate:"2/27/2026", endDate:"2/27/2026", dueDate:"3/2/2026",
+    qtyToProduce:"213.8400", uom:"KG", qtyComplete:"0.0000", qtyScrapped:"0.0000",
+    operations:{
+      "0010":{ desc:"Production Line 1", materials:[
+        {material:"COMPOUND-8307", desc:"Compound 8307",      lot:"L2026-040", qtyReq:200,   qtyIssued:0, qtyToIssue:0},
+        {material:"PIGMENT-RED",   desc:"Pigment Red",         lot:"L2026-041", qtyReq:13.84, qtyIssued:0, qtyToIssue:0}
+      ]}
+    }
+  },
+  "AM000297-004": {
+    orderType:"RO", inventoryID:"8013", soOrderNbr:"", status:"Released",
+    startDate:"2/26/2026", endDate:"2/26/2026", dueDate:"2/27/2026",
+    qtyToProduce:"37.6320", uom:"KG", qtyComplete:"0.0000", qtyScrapped:"0.0000",
+    operations:{
+      "0010":{ desc:"Production Line 1", materials:[
+        {material:"RAW-COMPOUND-A", desc:"Raw Compound A",    lot:"L2026-050", qtyReq:37.632, qtyIssued:0, qtyToIssue:0},
+        {material:"STABILIZER-LT",  desc:"Stabilizer LT",     lot:"",          qtyReq:1.5,    qtyIssued:0, qtyToIssue:0}
+      ]}
+    }
+  },
+  "AM000297-005": {
+    orderType:"RO", inventoryID:"8405", soOrderNbr:"", status:"Released",
+    startDate:"2/27/2026", endDate:"2/27/2026", dueDate:"3/2/2026",
+    qtyToProduce:"233.2800", uom:"KG", qtyComplete:"0.0000", qtyScrapped:"0.0000",
+    operations:{
+      "0010":{ desc:"Production Line 1", materials:[
+        {material:"1019", desc:"Tap Water",                          lot:"LREX000001", qtyReq:24.0000, qtyIssued:0, qtyToIssue:0},
+        {material:"1001", desc:"Icing Stabilizer #111020 (NO...)",   lot:"LREX000001", qtyReq:8.0000,  qtyIssued:0, qtyToIssue:0},
+        {material:"1029", desc:"Fine Sugar",                         lot:"LREX000001", qtyReq:24.0000, qtyIssued:0, qtyToIssue:0},
+        {material:"1084", desc:"Olera All Purpose Shortening",       lot:"LREX000001", qtyReq:8.0000,  qtyIssued:0, qtyToIssue:0},
+        {material:"1030", desc:"Icing Sugar",                        lot:"LREX000001", qtyReq:80.0000, qtyIssued:0, qtyToIssue:0}
+      ]}
+    }
+  }
+};
+
+let currentPO = null, currentOp = null, lineData = [];
+
+/* ── BUILD SCREEN 1 ── */
+function buildSummaryTable() {
+  const tbody = document.getElementById('summaryBody');
+  tbody.innerHTML = '';
+
+  for (const [poNum, po] of Object.entries(data)) {
+    const canceled = po.status === 'Canceled';
+    const tr = document.createElement('tr');
+    if (canceled) tr.classList.add('row-canceled');
+
+    // Build operation chips separately to avoid nested template literals
+    let chipsHtml = '<div class="op-chip-wrap">';
+    for (const [opNum] of Object.entries(po.operations)) {
+      if (canceled) {
+        chipsHtml += '<span class="op-chip disabled">' + opNum + '</span>';
+      } else {
+        chipsHtml += '<button class="op-chip" onclick="openOperation(\'' + poNum + '\',\'' + opNum + '\')">' + opNum + '</button>';
+      }
+    }
+    chipsHtml += '</div>';
+
+    // Production Nbr cell — link only if not canceled
+    const pnCell = canceled
+      ? '<td class="td-muted">' + poNum + '</td>'
+      : '<td><span class="ac-link" onclick="openOperation(\'' + poNum + '\',\'0010\')">' + poNum + '</span></td>';
+
+    const statusBadge = canceled
+      ? '<span class="badge badge-canceled">Canceled</span>'
+      : '<span class="badge badge-released">Released</span>';
+
+    // Build op description (all ops share same desc, just grab first)
+    const firstOpDesc = Object.values(po.operations)[0].desc;
+
+    tr.innerHTML =
+      '<td class="td-muted">' + po.orderType + '</td>' +
+      pnCell +
+      '<td>' + po.inventoryID + '</td>' +
+      '<td>' + statusBadge + '</td>' +
+      '<td class="td-muted">' + po.startDate + '</td>' +
+      '<td class="td-muted">' + po.endDate + '</td>' +
+      '<td class="td-right">' + po.qtyToProduce + '</td>' +
+      '<td>' + po.uom + '</td>' +
+      '<td class="td-right">' + po.qtyComplete + '</td>' +
+      '<td>' + chipsHtml + '</td>' +
+      '<td class="td-muted">' + firstOpDesc + '</td>';
+
+    tbody.appendChild(tr);
+  }
+}
+
+/* ── OPEN OPERATION ── */
+function openOperation(poNum, opNum) {
+  currentPO = poNum;
+  currentOp = opNum;
+  const po = data[poNum];
+  const op = po.operations[opNum];
+
+  lineData = op.materials.map(function(m, i) {
+    return { material: m.material, desc: m.desc, lot: m.lot, qtyReq: m.qtyReq, qtyIssued: m.qtyIssued, qtyToIssue: m.qtyToIssue, id: i };
+  });
+
+  // Update page header meta
+  document.getElementById('s2Meta').innerHTML =
+    '<div class="meta-item"><span class="meta-label">Production Order:</span><span class="meta-val">' + poNum + '</span></div>' +
+    '<div class="meta-item"><span class="meta-label">Inventory ID:</span><span class="meta-val">' + po.inventoryID + '</span></div>' +
+    '<div class="meta-item"><span class="meta-label">Qty to Produce:</span><span class="meta-val">' + po.qtyToProduce + ' ' + po.uom + '</span></div>';
+
+  document.getElementById('s2Context').innerHTML =
+    'Operation: <strong>' + opNum + '</strong> &nbsp;&ndash;&nbsp; ' + op.desc;
+
+  document.getElementById('s2PanelTitle').textContent = 'Materials for ' + poNum + ' / OP ' + opNum;
+
+  // Breadcrumb
+  document.getElementById('navBreadcrumb').innerHTML =
+    '<span class="nb-link" onclick="goHome()">Production Summary</span>' +
+    '<span class="nb-sep"> / </span>' +
+    '<span style="color:rgba(255,255,255,0.85)">' + poNum + ' &ndash; OP ' + opNum + '</span>';
+
+  renderMaterials();
+  showScreen('screen2');
+}
+
+/* ── RENDER MATERIALS ── */
+function renderMaterials() {
+  const tbody = document.getElementById('materialBody');
+  tbody.innerHTML = '';
+
+  lineData.forEach(function(line, i) {
+    const tr = document.createElement('tr');
+    if (line.qtyToIssue !== 0) tr.classList.add('row-pending');
+
+    const lotCell = line.lot ? line.lot : '<span class="td-muted">&mdash;</span>';
+
+    const qtiClass = line.qtyToIssue > 0 ? 'qty-num positive' : (line.qtyToIssue < 0 ? 'qty-num negative' : 'qty-num');
+
+    tr.innerHTML =
+      '<td class="td-muted">' + currentPO + '</td>' +
+      '<td class="td-muted">' + currentOp + '</td>' +
+      '<td>' + line.material + '</td>' +
+      '<td>' + (line.desc || '') + '</td>' +
+      '<td>' + lotCell + '</td>' +
+      '<td class="td-qty">' + line.qtyReq + '</td>' +
+      '<td class="td-qty qty-issued-val" id="issued-' + i + '">' + line.qtyIssued + '</td>' +
+      '<td>' +
+        '<div class="qty-ctrl-wrap">' +
+          '<button class="ctrl-btn btn-minus" onclick="adjustQty(' + i + ',-1)">&#8722;</button>' +
+          '<div class="' + qtiClass + '" id="qti-' + i + '">' + line.qtyToIssue + '</div>' +
+          '<button class="ctrl-btn btn-plus" onclick="adjustQty(' + i + ',1)">+</button>' +
+        '</div>' +
+      '</td>';
+
+    tbody.appendChild(tr);
+  });
+}
+
+/* ── ADJUST QTY ── */
+function adjustQty(idx, delta) {
+  const line = lineData[idx];
+  const nv = line.qtyToIssue + delta;
+  if (nv > (line.qtyReq - line.qtyIssued)) return;
+  if ((line.qtyIssued + nv) < 0) return;
+
+  line.qtyToIssue = nv;
+
+  const el = document.getElementById('qti-' + idx);
+  el.textContent = nv;
+  el.className = nv > 0 ? 'qty-num positive' : (nv < 0 ? 'qty-num negative' : 'qty-num');
+
+  const rows = document.getElementById('materialBody').rows;
+  if (nv !== 0) {
+    rows[idx].classList.add('row-pending');
+  } else {
+    rows[idx].classList.remove('row-pending');
+  }
+}
+
+/* ── SAVE ── */
+function saveIssuance() {
+  let changed = false;
+  lineData.forEach(function(line, i) {
+    if (line.qtyToIssue !== 0) {
+      changed = true;
+      line.qtyIssued += line.qtyToIssue;
+      line.qtyToIssue = 0;
+      data[currentPO].operations[currentOp].materials[i].qtyIssued = line.qtyIssued;
+    }
+  });
+
+  if (!changed) {
+    showToast('No quantities entered to issue.', true);
+    return;
+  }
+  renderMaterials();
+  showToast('Issuance saved successfully.');
+}
+
+/* ── NAV ── */
+function goHome() {
+  showScreen('screen1');
+  document.getElementById('navBreadcrumb').innerHTML =
+    '<span class="nb-link" onclick="goHome()">Production Summary</span>';
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = isError ? 'error' : '';
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2400);
+}
+
+/* ── INIT ── */
+buildSummaryTable();
+</script>
+</body>
+</html>
